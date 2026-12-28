@@ -2,6 +2,8 @@
 
 **A support ticket system where AI suggests and an engineer decides. Built with Spring Boot, React and the Claude API.**
 
+**[Live demo](https://ai-incident-assistant-42ki.onrender.com)** (free hosting: the first load can take a minute, and data resets on restart; it currently uses the keyword rules, not Claude)
+
 ![CI](https://github.com/Thaniga1411/ai-incident-assistant/actions/workflows/ci.yml/badge.svg)
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-brightgreen)
