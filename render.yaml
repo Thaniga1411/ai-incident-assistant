@@ -1,0 +1,14 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# The free plan has no permanent disk, so the demo resets whenever it restarts.
+services:
+  - type: web
+    name: ai-incident-assistant
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+# To turn on Claude, add ANTHROPIC_API_KEY under Environment in the Render dashboard.

@@ -1,0 +1,31 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: ai-incident-assistant
+  # In-memory H2 keeps local setup and the free demo simple. The "mysql" profile is used by Docker Compose.
+  datasource:
+    url: jdbc:h2:mem:incidents;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.type.preferred_instant_jdbc_type: TIMESTAMP
+app:
+  # Left empty, a random key is made at startup, so sign-ins end when the app restarts.
+  jwt-secret: ${JWT_SECRET:}
+  # Adds sample incidents and one-click demo sign-in.
+  demo: ${DEMO_MODE:false}
+  # The first support engineer. Public sign-up only creates reporters.
+  engineer-email: ${ENGINEER_EMAIL:}
+  engineer-password: ${ENGINEER_PASSWORD:}
+  ai:
+    # Without a key, keyword rules make the suggestions.
+    api-key: ${ANTHROPIC_API_KEY:}
+    base-url: https://api.anthropic.com
+    model: ${AI_MODEL:claude-opus-5-6}
+    # Caps the cost of a public demo. Rules take over after this many calls in a day.
+    daily-limit: ${AI_DAILY_LIMIT:50}

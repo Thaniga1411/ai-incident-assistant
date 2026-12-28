@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: mvn -B verify
+
+  # Builds the image, starts it with MySQL and walks an incident from report to fix.
+  end-to-end:
+    runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: ci-only-secret-key-that-is-long-enough-1234
+      MYSQL_ROOT_PASSWORD: ci-root
+      DB_PASSWORD: ci-password
+      DEMO_MODE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - run: node scripts/smoke-test.mjs
+      - if: failure()
+        run: docker compose logs --tail 80

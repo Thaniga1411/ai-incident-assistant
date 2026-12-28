@@ -1,0 +1,34 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?see .env.example}
+      MYSQL_DATABASE: incidents
+      MYSQL_USER: incidents_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?see .env.example}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # Over TCP, so the temporary server used during first-time setup doesn't count as ready.
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -u$$MYSQL_USER -e 'use incidents'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_URL: jdbc:mysql://mysql:3306/incidents
+      DB_USER: incidents_app
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?see .env.example}
+      ENGINEER_EMAIL: ${ENGINEER_EMAIL:-}
+      ENGINEER_PASSWORD: ${ENGINEER_PASSWORD:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports: ["8080:8080"]
+    depends_on: { mysql: { condition: service_healthy } }
+
+volumes:
+  mysql-data:
