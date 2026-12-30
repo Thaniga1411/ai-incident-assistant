@@ -18,16 +18,23 @@ L2 support engineers often sort incoming incidents by hand and search for how a 
 
 This is a learning project. All sample incidents are made up.
 
+## Screenshots
+
+| The app suggests, the engineer decides | Dashboard |
+|---|---|
+| ![Incident with a suggestion and a similar past fix](docs/suggestion.png) | ![Dashboard with open and overdue incidents](docs/dashboard.png) |
+
+The suggestion shown comes from the keyword rules, as in the live demo.
+
 ## How it works
 
-```
-React ──▶ Spring Boot API ──▶ database (H2 or MySQL)
-               │
-               │ after the report is saved, in the background
-               ▼
-        similar incidents (TF-IDF) ──▶ Claude ──▶ suggestion ──▶ engineer decides
-                                         │
-                                         └─ no key, daily limit or error: keyword rules
+```mermaid
+flowchart LR
+  React --> API["Spring Boot API"] --> DB[(H2 or MySQL)]
+  API -- "after saving, in the background" --> Similar["Similar incidents (TF-IDF)"]
+  Similar --> Claude --> Suggestion
+  Similar -- "no key, daily limit or error" --> Rules["Keyword rules"] --> Suggestion
+  Suggestion --> Engineer["Engineer decides"]
 ```
 
 ## Run it
